@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "node": true,
+    "es2024": true
+  },
+  "rules": {
+    "curly": ["error", "all"],
+    "no-nested-ternary": "error",
+    "no-unused-vars": "error",
+    "typescript/no-explicit-any": "warn",
+    "typescript/no-namespace": "error",
+    "typescript/parameter-properties": ["error", { "prefer": "class-property" }],
+    "unicorn/no-useless-spread": "off"
+  },
+  "ignorePatterns": [
+    "packages/protocol/schema/**",
+    "apps/server/migrations/**",
+    "agent/**",
+    "poc/**",
+    "**/node_modules/**",
+    "**/dist/**"
+  ]
+}

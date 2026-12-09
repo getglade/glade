@@ -1,0 +1,212 @@
+{
+  "$comment": "Wire samples by kind ($defs name in agent.json), tested by packages/protocol/test/samples.test.ts (zod) and agent/src/protocol/protocol_test.go (Go). valid: accepted, and Go encodes them back unchanged. extraFields: accepted, unknown fields dropped. unknownType: a `t` this version doesn't know, ignored rather than refused. invalid: refused. hostnames: leaf names and the hostname label each becomes, checked by hostnameLabel (TypeScript) and sanitizeHostname (Go).",
+  "valid": {
+    "Preamble": [
+      { "t": "control", "leaf": "lf_1", "protocol": "1" },
+      { "t": "control", "protocol": "1" },
+      { "t": "stream", "leaf": "lf_1", "stream": "Zm9vYmFy" },
+      { "t": "stream", "stream": "Zm9vYmFy" }
+    ],
+    "StreamReply": [
+      { "t": "stream.ok" },
+      { "t": "stream.error", "message": "rex: dial unix /run/glade/rex.sock: no such file or directory" }
+    ],
+    "AgentMessage": [
+      {
+        "t": "hello",
+        "protocol": "1",
+        "agent": "dev",
+        "rex": "0.31.0",
+        "leaf": "lf_1",
+        "rexSocket": "/run/glade/rex.sock",
+        "state": "booting"
+      },
+      {
+        "t": "hello",
+        "protocol": "1",
+        "agent": "1.2.0",
+        "rex": "0.31.0",
+        "leaf": "lf_1",
+        "rexSocket": "/run/glade/rex.sock",
+        "state": "ready"
+      },
+      { "t": "ready" },
+      { "t": "boot.failed", "hook": "10-mount", "exitCode": 1, "output": "mount: permission denied\n" },
+      { "t": "activity", "cpuMs": 1250, "streamBytes": 0, "intervalMs": 15001 },
+      { "t": "open.error", "stream": "Zm9vYmFy", "message": "bad stream id" },
+      {
+        "t": "hook.result",
+        "phase": "boot",
+        "hook": "10-mount",
+        "ok": true,
+        "exitCode": 0,
+        "output": "",
+        "durationMs": 42
+      },
+      {
+        "t": "hook.result",
+        "phase": "stop",
+        "hook": "50-sync",
+        "ok": false,
+        "exitCode": 124,
+        "output": "timed out",
+        "durationMs": 60000
+      },
+      { "t": "prepareStop.done", "id": "a1b2c3", "ok": true },
+      { "t": "api", "id": "9f0e", "method": "POST", "path": "/v1/leaves", "body": { "name": "two", "tags": [1, 2.5, null] } },
+      { "t": "api", "id": "9f0f", "method": "GET", "path": "/v1/leaves" },
+      { "t": "credentials", "id": "77aa", "name": "aws" },
+      { "t": "pong", "id": "3" }
+    ],
+    "GatewayMessage": [
+      {
+        "t": "welcome",
+        "activityIntervalS": 15,
+        "hookTimeoutsS": { "boot": 300, "ready": 60, "stop": 60 }
+      },
+      {
+        "t": "welcome",
+        "activityIntervalS": 15,
+        "hookTimeoutsS": { "boot": 300, "ready": 60, "stop": 60 },
+        "hostname": "dev"
+      },
+      {
+        "t": "welcome",
+        "activityIntervalS": 0.5,
+        "hookTimeoutsS": { "boot": 2.5, "ready": 1, "stop": 1 }
+      },
+      { "t": "open", "stream": "Zm9vYmFy" },
+      { "t": "prepareStop", "id": "a1b2c3" },
+      { "t": "api.result", "id": "9f0e", "status": 201, "body": { "id": "lf_2", "name": "two" } },
+      { "t": "api.result", "id": "9f0f", "status": 200, "body": null },
+      { "t": "credentials.result", "id": "77aa", "ok": true, "value": { "accessKeyId": "AKIA…", "expires": 1767225600 } },
+      { "t": "credentials.result", "id": "77ab", "ok": false, "error": "no provider for credentials \"gcp\"" },
+      { "t": "credentials.result", "id": "77ac", "ok": true },
+      { "t": "ping", "id": "3" }
+    ],
+    "LocalRequest": [
+      { "t": "credentials", "name": "aws" },
+      { "t": "api", "method": "GET", "path": "/v1/me" },
+      { "t": "api", "method": "POST", "path": "/v1/leaves", "body": { "name": "two" } }
+    ],
+    "LocalCredentialsReply": [
+      { "ok": true, "value": "a plain string" },
+      { "ok": true },
+      { "ok": false, "error": "not connected to the gateway" }
+    ],
+    "LocalApiReply": [
+      { "status": 200, "body": [{ "id": "lf_1", "name": "one" }] },
+      { "status": 204 },
+      { "status": 503, "error": "the gateway did not answer in time" }
+    ]
+  },
+  "extraFields": {
+    "Preamble": [
+      { "t": "control", "protocol": "1.1", "features": ["resume"] },
+      { "t": "stream", "stream": "aG9va3M", "kind": "hooks" }
+    ],
+    "StreamReply": [{ "t": "stream.ok", "rexVersion": "0.32.0" }],
+    "AgentMessage": [
+      {
+        "t": "hello",
+        "protocol": "1",
+        "agent": "1.3.0",
+        "rex": "0.31.0",
+        "leaf": "lf_1",
+        "rexSocket": "/run/glade/rex.sock",
+        "state": "booting",
+        "arch": "arm64"
+      },
+      { "t": "activity", "cpuMs": 10, "streamBytes": 20, "intervalMs": 15000, "memBytes": 1048576 },
+      { "t": "pong", "id": "4", "sentAt": "2026-12-05T10:00:00Z" }
+    ],
+    "GatewayMessage": [
+      {
+        "t": "welcome",
+        "activityIntervalS": 15,
+        "hookTimeoutsS": { "boot": 300, "ready": 60, "stop": 60, "resume": 30 },
+        "region": "eu"
+      },
+      {
+        "t": "welcome",
+        "activityIntervalS": 15,
+        "hookTimeoutsS": { "boot": 300, "ready": 60, "stop": 60 },
+        "hooks": { "digest": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" }
+      },
+      { "t": "open", "stream": "aG9va3M", "kind": "hooks" },
+      { "t": "ping", "id": "5", "deadlineMs": 90000 }
+    ],
+    "LocalRequest": [{ "t": "credentials", "name": "aws", "ttlS": 900 }],
+    "LocalCredentialsReply": [{ "ok": true, "value": 1, "cached": true }],
+    "LocalApiReply": [{ "status": 200, "body": {}, "requestId": "r1" }]
+  },
+  "unknownType": {
+    "Preamble": [{ "t": "datagram", "leaf": "lf_1" }],
+    "StreamReply": [{ "t": "stream.retry", "afterMs": 100 }],
+    "AgentMessage": [
+      { "t": "hibernate", "id": "x" },
+      { "t": "hooks.want", "digest": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" }
+    ],
+    "GatewayMessage": [{ "t": "resize", "cols": 80 }],
+    "LocalRequest": [{ "t": "shell", "command": "ls" }]
+  },
+  "hostnames": [
+    { "name": "dev", "hostname": "dev" },
+    { "name": "My Leaf", "hostname": "my-leaf" },
+    { "name": "web.api_v2", "hostname": "web-api-v2" },
+    { "name": "a  --  b", "hostname": "a-b" },
+    { "name": "-edge-", "hostname": "edge" },
+    { "name": "___", "hostname": "leaf" },
+    { "name": "", "hostname": "leaf" },
+    { "name": "Café Ünïcode", "hostname": "caf-n-code" },
+    { "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-yzzzzzzzzzz", "hostname": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+    { "name": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ", "hostname": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz" }
+  ],
+  "invalid": {
+    "Preamble": [
+      { "t": "control", "leaf": "lf_1" },
+      { "t": "stream", "leaf": 7, "stream": "Zm9vYmFy" }
+    ],
+    "StreamReply": [{ "t": "stream.error" }],
+    "AgentMessage": [
+      {
+        "t": "hello",
+        "protocol": "1",
+        "agent": "dev",
+        "rex": "0.31.0",
+        "leaf": "lf_1",
+        "rexSocket": "/run/glade/rex.sock",
+        "state": "sleeping"
+      },
+      {
+        "t": "hook.result",
+        "phase": "wake",
+        "hook": "x",
+        "ok": true,
+        "exitCode": 0,
+        "output": "",
+        "durationMs": 1
+      },
+      { "t": "boot.failed", "hook": "10-mount", "output": "" },
+      { "t": "activity", "cpuMs": "12", "streamBytes": 0, "intervalMs": 15000 },
+      { "t": "activity", "cpuMs": 1.5, "streamBytes": 0, "intervalMs": 15000 },
+      { "t": "prepareStop.done", "id": "a1", "ok": "yes" },
+      { "t": 5, "id": "1" },
+      { "id": "1" }
+    ],
+    "GatewayMessage": [
+      { "t": "welcome", "activityIntervalS": 15 },
+      { "t": "welcome", "activityIntervalS": 15, "hookTimeoutsS": { "boot": 300 } },
+      { "t": "api.result", "id": "1", "status": "200", "body": null },
+      { "t": "credentials.result", "id": "1" },
+      { "t": "ping" },
+      { "t": null }
+    ],
+    "LocalRequest": [
+      { "t": "api", "path": "/v1/me" },
+      { "t": "credentials" }
+    ],
+    "LocalCredentialsReply": [{ "value": 1 }, { "ok": "true" }],
+    "LocalApiReply": [{ "body": {} }, { "status": 200, "error": 5 }]
+  }
+}

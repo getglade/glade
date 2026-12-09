@@ -1,0 +1,16 @@
+{
+  "name": "@glade/example-welcome",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "image:build": "docker build -t ${GLADE_WELCOME_IMAGE:-glade-welcome:dev} image"
+  },
+  "dependencies": {
+    "@glade/core": "workspace:*"
+  }
+}

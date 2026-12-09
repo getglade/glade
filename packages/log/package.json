@@ -1,0 +1,12 @@
+{
+  "name": "@glade/log",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@logtape/logtape": "^2.4.3"
+  }
+}

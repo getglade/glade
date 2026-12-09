@@ -1,0 +1,55 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "ignoreBinaries": [
+    "go",
+    "rex"
+  ],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "glade.config.example.ts"
+      ],
+      "project": [
+        "*.ts"
+      ]
+    },
+    "examples/provider-docker": {
+      "entry": [
+        "test/*.test.ts"
+      ]
+    },
+    "examples/extensions/welcome": {
+      "entry": [
+        "test/*.test.ts",
+        "image/welcome/main.ts"
+      ]
+    },
+    "apps/server": {
+      "entry": [
+        "test/**/*.test.ts"
+      ]
+    },
+    "apps/gateway": {
+      "entry": [
+        "test/*.test.ts"
+      ]
+    },
+    "packages/*": {
+      "entry": [
+        "test/**/*.test.ts"
+      ]
+    },
+    "packages/providers": {
+      "entry": [
+        "test/**/*.test.ts",
+        "test/fixtures/*.{ts,mjs}"
+      ]
+    },
+    "tests": {
+      "entry": [
+        "*.test.ts",
+        "fixtures/*.{ts,mjs}"
+      ]
+    }
+  }
+}

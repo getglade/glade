@@ -1,0 +1,45 @@
+{
+  "name": "glade",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @glade/server --filter @glade/gateway dev",
+    "typecheck": "tsc -p .",
+    "lint": "oxlint",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "knip": "knip",
+    "check": "pnpm typecheck && pnpm lint && pnpm fmt:check && pnpm knip",
+    "test": "pnpm test:core && pnpm test:apps && pnpm test:agent && pnpm test:docker",
+    "test:core": "node --test --test-timeout=300000 tests/config.test.ts tests/agent-auth.test.ts tests/agent-lines.test.ts tests/connect.test.ts tests/probe.test.ts tests/split.test.ts tests/robustness.test.ts tests/hooks.test.ts",
+    "test:apps": "node --test --test-timeout=300000 'packages/protocol/test/*.test.ts' 'packages/providers/test/*.test.ts' 'apps/server/test/*/*.test.ts' 'apps/gateway/test/*.test.ts' 'examples/extensions/*/test/*.test.ts'",
+    "test:agent": "cd agent && go test ./... && sh scripts/test-linux.sh",
+    "test:docker": "sh agent/build.sh >/dev/null && sh scripts/with-test-registry.sh node --test --test-timeout=300000 'apps/server/test/images/docker/*.test.ts' examples/provider-docker/test/docker.test.ts tests/docker-leaf.test.ts tests/tunnel.test.ts tests/e2e.test.ts tests/welcome.test.ts",
+    "db:generate": "cd apps/server && drizzle-kit generate",
+    "db:up": "docker compose up -d --wait",
+    "db:migrate": "node --env-file-if-exists=.env apps/server/src/store/migrate.ts",
+    "dev:setup": "sh scripts/setup.sh",
+    "dev:reset": "node --env-file-if-exists=.env apps/server/src/reset.ts",
+    "image:build": "node --env-file-if-exists=.env apps/server/src/image-build.ts",
+    "gen:protocol": "pnpm --filter @glade/protocol gen"
+  },
+  "dependencies": {
+    "@glade/config": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/pg": "^8.23.1",
+    "@types/ssh2": "^1.15.6",
+    "@types/ws": "^8.18.2",
+    "drizzle-kit": "^0.31.11",
+    "knip": "^6.51.1",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "typescript": "latest"
+  }
+}

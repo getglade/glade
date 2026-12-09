@@ -1,0 +1,684 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glade.dev/schema/agent.json",
+  "$defs": {
+    "ControlPreamble": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "control"
+        },
+        "leaf": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "protocol"
+      ],
+      "title": "ControlPreamble"
+    },
+    "StreamPreamble": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "stream"
+        },
+        "leaf": {
+          "type": "string"
+        },
+        "stream": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "stream"
+      ],
+      "title": "StreamPreamble"
+    },
+    "Preamble": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ControlPreamble"
+        },
+        {
+          "$ref": "#/$defs/StreamPreamble"
+        }
+      ]
+    },
+    "StreamOk": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "stream.ok"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "title": "StreamOk"
+    },
+    "StreamError": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "stream.error"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "message"
+      ],
+      "title": "StreamError"
+    },
+    "StreamReply": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/StreamOk"
+        },
+        {
+          "$ref": "#/$defs/StreamError"
+        }
+      ]
+    },
+    "Hello": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "hello"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "agent": {
+          "type": "string"
+        },
+        "rex": {
+          "type": "string"
+        },
+        "leaf": {
+          "type": "string"
+        },
+        "rexSocket": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "booting",
+            "ready"
+          ]
+        }
+      },
+      "required": [
+        "t",
+        "protocol",
+        "agent",
+        "rex",
+        "leaf",
+        "rexSocket",
+        "state"
+      ],
+      "title": "Hello"
+    },
+    "Ready": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "ready"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "title": "Ready"
+    },
+    "BootFailed": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "boot.failed"
+        },
+        "hook": {
+          "type": "string"
+        },
+        "exitCode": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "output": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "t",
+        "hook",
+        "exitCode",
+        "output"
+      ],
+      "title": "BootFailed"
+    },
+    "Activity": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "activity"
+        },
+        "cpuMs": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "streamBytes": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "intervalMs": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "t",
+        "cpuMs",
+        "streamBytes",
+        "intervalMs"
+      ],
+      "title": "Activity"
+    },
+    "OpenError": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "open.error"
+        },
+        "stream": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "stream",
+        "message"
+      ],
+      "title": "OpenError"
+    },
+    "HookResult": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "hook.result"
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "boot",
+            "ready",
+            "stop"
+          ]
+        },
+        "hook": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "exitCode": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "output": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "t",
+        "phase",
+        "hook",
+        "ok",
+        "exitCode",
+        "output",
+        "durationMs"
+      ],
+      "title": "HookResult"
+    },
+    "PrepareStopDone": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "prepareStop.done"
+        },
+        "id": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "t",
+        "id",
+        "ok"
+      ],
+      "title": "PrepareStopDone"
+    },
+    "Api": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "api"
+        },
+        "id": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "body": {
+          "goJSONSchema": {
+            "type": "json.RawMessage",
+            "imports": [
+              "encoding/json"
+            ]
+          }
+        }
+      },
+      "required": [
+        "t",
+        "id",
+        "method",
+        "path"
+      ],
+      "title": "Api"
+    },
+    "Credentials": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "credentials"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "id",
+        "name"
+      ],
+      "title": "Credentials"
+    },
+    "Pong": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "pong"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "id"
+      ],
+      "title": "Pong"
+    },
+    "AgentMessage": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Hello"
+        },
+        {
+          "$ref": "#/$defs/Ready"
+        },
+        {
+          "$ref": "#/$defs/BootFailed"
+        },
+        {
+          "$ref": "#/$defs/Activity"
+        },
+        {
+          "$ref": "#/$defs/OpenError"
+        },
+        {
+          "$ref": "#/$defs/HookResult"
+        },
+        {
+          "$ref": "#/$defs/PrepareStopDone"
+        },
+        {
+          "$ref": "#/$defs/Api"
+        },
+        {
+          "$ref": "#/$defs/Credentials"
+        },
+        {
+          "$ref": "#/$defs/Pong"
+        }
+      ]
+    },
+    "Welcome": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "welcome"
+        },
+        "activityIntervalS": {
+          "type": "number"
+        },
+        "hookTimeoutsS": {
+          "type": "object",
+          "properties": {
+            "boot": {
+              "type": "number"
+            },
+            "ready": {
+              "type": "number"
+            },
+            "stop": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "boot",
+            "ready",
+            "stop"
+          ]
+        },
+        "hostname": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "activityIntervalS",
+        "hookTimeoutsS"
+      ],
+      "title": "Welcome"
+    },
+    "Open": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "open"
+        },
+        "stream": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "stream"
+      ],
+      "title": "Open"
+    },
+    "PrepareStop": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "prepareStop"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "id"
+      ],
+      "title": "PrepareStop"
+    },
+    "ApiResult": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "api.result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "body": {
+          "goJSONSchema": {
+            "type": "json.RawMessage",
+            "imports": [
+              "encoding/json"
+            ]
+          }
+        }
+      },
+      "required": [
+        "t",
+        "id",
+        "status",
+        "body"
+      ],
+      "title": "ApiResult"
+    },
+    "CredentialsResult": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "credentials.result"
+        },
+        "id": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "value": {
+          "goJSONSchema": {
+            "type": "json.RawMessage",
+            "imports": [
+              "encoding/json"
+            ]
+          }
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "id",
+        "ok"
+      ],
+      "title": "CredentialsResult"
+    },
+    "Ping": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "ping"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "id"
+      ],
+      "title": "Ping"
+    },
+    "GatewayMessage": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Welcome"
+        },
+        {
+          "$ref": "#/$defs/Open"
+        },
+        {
+          "$ref": "#/$defs/PrepareStop"
+        },
+        {
+          "$ref": "#/$defs/ApiResult"
+        },
+        {
+          "$ref": "#/$defs/CredentialsResult"
+        },
+        {
+          "$ref": "#/$defs/Ping"
+        }
+      ]
+    },
+    "LocalCredentialsRequest": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "credentials"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "name"
+      ],
+      "title": "LocalCredentialsRequest"
+    },
+    "LocalApiRequest": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "api"
+        },
+        "method": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "body": {
+          "goJSONSchema": {
+            "type": "json.RawMessage",
+            "imports": [
+              "encoding/json"
+            ]
+          }
+        }
+      },
+      "required": [
+        "t",
+        "method",
+        "path"
+      ],
+      "title": "LocalApiRequest"
+    },
+    "LocalRequest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/LocalCredentialsRequest"
+        },
+        {
+          "$ref": "#/$defs/LocalApiRequest"
+        }
+      ]
+    },
+    "LocalCredentialsReply": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "value": {
+          "goJSONSchema": {
+            "type": "json.RawMessage",
+            "imports": [
+              "encoding/json"
+            ]
+          }
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "title": "LocalCredentialsReply"
+    },
+    "LocalApiReply": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "body": {
+          "goJSONSchema": {
+            "type": "json.RawMessage",
+            "imports": [
+              "encoding/json"
+            ]
+          }
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "LocalApiReply"
+    }
+  }
+}

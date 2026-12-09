@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "stop" >> /var/tmp/e2e/log

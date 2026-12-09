@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+*.tsbuildinfo
+
+# Tests and coverage
+coverage/
+*.lcov
+
+# Local state and config
+.data/
+glade.config.ts
+
+# Secrets: keep examples, ignore the real files
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Logs
+*.log
+logs/
+
+# Caches
+.cache/
+.eslintcache
+
+# Claude Code: personal settings and session state
+.claude/settings.local.json
+.claude/worktrees/
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "examples/extensions/*"
+  - "examples/provider-docker"
+  - "tests"
+allowBuilds:
+  cpu-features: false
+  esbuild: false
+  ssh2: false

@@ -1,0 +1,19 @@
+{
+  "name": "@glade/protocol",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./agent": "./src/agent.ts",
+    "./internal": "./src/internal.ts"
+  },
+  "scripts": {
+    "gen": "node scripts/gen-schema.ts && cd ../../agent && go generate ./src/protocol",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 110,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": false,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "bracketSpacing": true,
+  "objectWrap": "preserve",
+  "endOfLine": "lf",
+  "ignorePatterns": [
+    "packages/protocol/schema/**",
+    "apps/server/migrations/**",
+    "agent/**",
+    "poc/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/*.md",
+    "**/*.json",
+    "**/*.jsonc",
+    "**/*.yaml",
+    "**/*.yml",
+    "**/*.toml"
+  ]
+}

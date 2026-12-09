@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+mkdir -p /var/tmp/e2e
+env > /var/tmp/e2e/boot-env
+settings=$(/opt/glade/bin/glade-agent credentials e2e-boot)
+echo "$settings" > /var/tmp/e2e/boot-settings
+case "$settings" in
+*'"fail":true'*)
+	echo "mount: /dev/fuse: no such device" >&2
+	exit 3
+	;;
+esac
+echo "boot ok for $GLADE_LEAF" | tee /var/tmp/e2e/boot-output

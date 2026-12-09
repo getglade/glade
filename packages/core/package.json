@@ -1,0 +1,14 @@
+{
+  "name": "@glade/core",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@glade/log": "workspace:*",
+    "@glade/providers": "workspace:*",
+    "hono": "^4.13.23"
+  }
+}

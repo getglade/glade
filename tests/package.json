@@ -1,0 +1,15 @@
+{
+  "name": "@glade/tests",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@glade/config": "workspace:*",
+    "@glade/core": "workspace:*",
+    "@glade/protocol": "workspace:*",
+    "@glade/providers": "workspace:*",
+    "@logtape/logtape": "^2.4.3",
+    "pg": "^8.23.1",
+    "ws": "^8.23.1"
+  }
+}

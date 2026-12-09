@@ -1,0 +1,20 @@
+# Local development database. Deployed Glade uses a hosted Postgres instead.
+#   docker compose up -d
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: glade
+      POSTGRES_PASSWORD: glade
+      POSTGRES_DB: glade
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glade -d glade"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  postgres:

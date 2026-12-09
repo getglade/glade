@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "after-boot" >> /var/tmp/e2e/log

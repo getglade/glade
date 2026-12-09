@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": ["glade.config.example.ts", "apps/*/src", "apps/*/test", "packages/*/src", "examples/extensions", "examples/provider-docker", "tests"]
+}
