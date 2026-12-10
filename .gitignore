@@ -12,7 +12,7 @@ coverage/
 
 # Local state and config
 .data/
-glade.config.ts
+/glade.config.ts
 
 # Secrets: keep examples, ignore the real files
 .env

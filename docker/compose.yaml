@@ -1,0 +1,46 @@
+# Glade and its Postgres. install.sh writes this next to a .env with the values below; run it again
+# to upgrade. By hand: docker compose up -d
+name: glade-server
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: glade
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run install.sh, or set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: glade
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glade -d glade"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  glade:
+    image: ${GLADE_IMAGE:-ghcr.io/getglade/glade:latest}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://glade:${POSTGRES_PASSWORD}@postgres:5432/glade
+      GLADE_PUBLIC_HOST: ${GLADE_PUBLIC_HOST:-localhost}
+      GLADE_PUBLIC_PORT: ${GLADE_SSH_PORT:-2222}
+      GLADE_DEFAULT_IMAGE: ${GLADE_DEFAULT_IMAGE:-}
+      # Leaves join this network (install.sh makes it), and only leaves do.
+      GLADE_LEAF_NETWORK: ${GLADE_LEAF_NETWORK:-glade-leaves}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      # SSH for Rex. Anyone who reaches it can make leaves: keep it on localhost or a tailnet.
+      - "${GLADE_SSH_BIND:-127.0.0.1}:${GLADE_SSH_PORT:-2222}:2222"
+      # The HTTP API. Everyone who reaches it is the operator: only ever on localhost.
+      - "127.0.0.1:${GLADE_API_PORT:-8723}:8723"
+    volumes:
+      - ${GLADE_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+      - glade:/data
+
+volumes:
+  postgres:
+  glade:

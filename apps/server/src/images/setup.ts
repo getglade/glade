@@ -56,25 +56,39 @@ export interface BuiltAgent {
   version: string;
 }
 
-export function buildAgent(arches: Arch[]): BuiltAgent {
-  log.info("Building glade-agent from {dir} with agent/build.sh", { dir: AGENT_DIR });
-  try {
-    execFileSync("sh", [join(AGENT_DIR, "build.sh")], { stdio: ["ignore", "ignore", "pipe"] });
-  } catch (e) {
-    throw new ConfigError(
-      `Couldn't build glade-agent (agent/build.sh needs Go 1.27): ${(e as Error).message}`,
-    );
+export function buildAgent(arches: Arch[], prebuiltDir = process.env.GLADE_AGENT_DIST): BuiltAgent {
+  let dist: string;
+  let source: string;
+  if (prebuiltDir) {
+    dist = prebuiltDir;
+    source = `GLADE_AGENT_DIST (${prebuiltDir})`;
+    log.info("Using the glade-agent built ahead of time in {dir}", { dir: dist });
+  } else {
+    dist = join(AGENT_DIR, "dist");
+    source = "agent/build.sh";
+    log.info("Building glade-agent from {dir} with agent/build.sh", { dir: AGENT_DIR });
+    try {
+      execFileSync("sh", [join(AGENT_DIR, "build.sh")], { stdio: ["ignore", "ignore", "pipe"] });
+    } catch (e) {
+      throw new ConfigError(
+        `Couldn't build glade-agent (agent/build.sh needs Go 1.27): ${(e as Error).message}`,
+      );
+    }
   }
 
   const binaries: Partial<Record<Arch, string>> = {};
   for (const arch of arches) {
-    const path = join(AGENT_DIR, "dist", `glade-agent-linux-${arch}`);
+    const path = join(dist, `glade-agent-linux-${arch}`);
     if (!existsSync(path)) {
-      throw new ConfigError(`agent/build.sh didn't produce ${path}`);
+      throw new ConfigError(`${source} has no ${path}`);
     }
     binaries[arch] = path;
   }
-  const version = readFileSync(join(AGENT_DIR, "dist", "VERSION"), "utf8").trim();
+  const versionFile = join(dist, "VERSION");
+  if (!existsSync(versionFile)) {
+    throw new ConfigError(`${source} has no ${versionFile}`);
+  }
+  const version = readFileSync(versionFile, "utf8").trim();
   return { binaries, version };
 }
 

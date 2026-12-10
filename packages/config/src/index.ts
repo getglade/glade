@@ -198,6 +198,8 @@ export interface GatewaySettings {
   };
   /** The SSH address shown to people. Default the SSH listener's host. */
   publicHost?: string;
+  /** The SSH port shown to people, where it differs from the listener's (behind a published port). Default the SSH listener's port. */
+  publicPort?: number;
   /** Where the gateway reaches the server's internal API. Default http://127.0.0.1:8724. */
   internalUrl?: string;
   /** What the server expects. At least 32 characters, the same as the server's. */
@@ -242,6 +244,7 @@ export interface GatewayConfig {
   file: string;
   listen: { ssh: Listener; agent: Listener };
   publicHost: string | undefined;
+  publicPort: number;
   internal: { url: string; token: string };
   dataDir: string;
   providers: ProviderEntry[];
@@ -319,6 +322,7 @@ export async function loadGatewayConfig(): Promise<GatewayConfig> {
     file,
     listen: { ssh, agent },
     publicHost: check.str(raw.publicHost, "publicHost"),
+    publicPort: check.num(raw.publicPort, "publicPort", ssh.port),
     internal: {
       url: url(check.str(raw.internalUrl, "internalUrl"), DEFAULT_LISTEN.internal, "internalUrl", check),
       token: secret(raw.internalToken, "internalToken", check),

@@ -1,0 +1,25 @@
+# The build context is the repository root: send only what docker/Dockerfile copies.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/server/package.json
+!apps/server/src
+!apps/server/migrations
+!apps/gateway/package.json
+!apps/gateway/src
+!packages/*/package.json
+!packages/*/src
+!examples/extensions/welcome/package.json
+!examples/provider-docker/package.json
+!examples/provider-docker/index.ts
+!tests/package.json
+!agent/go.mod
+!agent/go.sum
+!agent/build.sh
+!agent/src
+!docker/glade.config.ts
+!docker/run.ts
+!docker/start.sh
+**/node_modules
+**/*_test.go

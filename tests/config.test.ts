@@ -229,6 +229,18 @@ it("refuses to start either process without the internal token, or with a short 
   });
 });
 
+it("shows the SSH listener's port unless publicPort names another", async () => {
+  await withGateway({ ...GATEWAY, listen: { ssh: { port: 2222 } } }, async () => {
+    const g = await loadGatewayConfig();
+    assert.equal(g.publicPort, 2222);
+  });
+  await withGateway({ ...GATEWAY, listen: { ssh: { port: 2222 } }, publicPort: 2322 }, async () => {
+    const g = await loadGatewayConfig();
+    assert.equal(g.listen.ssh.port, 2222);
+    assert.equal(g.publicPort, 2322);
+  });
+});
+
 it("refuses a process's two listeners on one port", async () => {
   await withGateway({ ...GATEWAY, listen: { ssh: { port: 8722 } } }, async () => {
     await assert.rejects(loadGatewayConfig(), /listen\.ssh in .* and listen\.agent both use port 8722/);

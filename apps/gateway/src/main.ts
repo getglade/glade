@@ -102,7 +102,7 @@ await gateway.start().catch(fail("Couldn't start the gateway"));
 
 const { host, port } = config.listen.ssh;
 const shownHost = config.publicHost ?? (host === "127.0.0.1" ? "localhost" : host);
-const address = `ssh://${shownHost}:${port}`;
+const address = `ssh://${shownHost}:${config.publicPort}`;
 const ssh = await startSsh(gateway, { host, port, hostKey: readFileSync(hostKeyPath), address });
 for (const { name, host: listenHost, port: listenPort } of publicListeners(config.listen)) {
   log.warn(

@@ -7,7 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="#running-it-locally">Run it locally</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#running-it-from-source">Run it from source</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="docs/provider-protocol.md">Provider protocol</a> ·
   <a href="#known-gaps">Known gaps</a>
@@ -27,7 +28,24 @@ Glade is open by default: it has no accounts and no sign-in. Whoever can reach t
 
 Glade is new, alpha software. [Known gaps](#known-gaps) lists what doesn't work yet, and [How it works](#how-it-works) explains the design.
 
-## Running it locally
+## Install
+
+You need Docker, on Linux or macOS. Then:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/getglade/glade/main/install.sh | sh
+```
+
+[install.sh](install.sh) puts [docker/compose.yaml](docker/compose.yaml) and a `.env` in `~/glade`, and starts Glade and its Postgres with Docker Compose. When it's done, it prints the address to add in Rex, `ssh://localhost:2222` by default. Each leaf is a container on the same Docker engine.
+
+- **Who can connect.** SSH listens on localhost unless you choose otherwise. If Tailscale is up, the script asks whether to listen on this machine's tailnet address so your other devices can connect. Anyone who reaches that port can make leaves, so keep it on this machine or a network you trust. The HTTP API is only ever on `127.0.0.1:8723`, because everyone who reaches it is the operator.
+- **What it can do.** The Glade container has the host's Docker socket, which it needs to start leaves and build their images. That's the same as root on the host.
+- **Upgrading.** Run the script again. It keeps `.env`, then pulls the latest image and restarts.
+- **Settings.** For an install without questions, set `GLADE_LISTEN` (`localhost`, `tailscale` or an IP), `GLADE_DIR`, `GLADE_SSH_PORT` or `GLADE_IMAGE` first. The script prints how to stop and uninstall.
+
+The image (`ghcr.io/getglade/glade`, built from [docker/Dockerfile](docker/Dockerfile)) runs [docker/glade.config.ts](docker/glade.config.ts), with the Docker provider and no extensions. To change more than `.env` covers, mount your own config into the container and set `GLADE_CONFIG` to it.
+
+## Running it from source
 
 You need [Node 26](.node-version), [pnpm](https://pnpm.io), [Go 1.27](https://go.dev) (for the agent), [Rex](https://www.superlogical.com/rex) and Docker (it runs the database, the image builder and the leaves).
 
@@ -214,6 +232,7 @@ The config is code, so a setting that should come from the environment reads `pr
 | Variable | Default | |
 |---|---|---|
 | `GLADE_CONFIG` | `glade.config.ts` at the root | the config file |
+| `GLADE_AGENT_DIST` | none: the server runs `agent/build.sh` | a directory with `glade-agent-linux-<arch>` and `VERSION` built ahead of time; the server uses those instead of building the agent, so it needs no Go (the glade image sets it) |
 | `DATABASE_ADMIN_URL` | `server().databaseUrl` | `pnpm db:migrate` only: a role that can change the schema, for a server whose own role can only read and write rows (`migrateOnStart: false`) |
 | `LOG_LEVEL` | `info` | `trace`, `debug` (adds SSH sign-ins and probe commands), `info`, `warning`, `error`, `fatal` |
 | `LOG_FORMAT` | `pretty` in a terminal, else `json` | `json` writes one JSON object per line, with every field at the top level |
